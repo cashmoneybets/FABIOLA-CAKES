@@ -1068,3 +1068,11 @@ a.pay-method:hover { transform: translateY(-2px); border-color: var(--gold); }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .reveal { opacity: 1; transform: none; }
 }
+
+.gallery-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 22px;
+}

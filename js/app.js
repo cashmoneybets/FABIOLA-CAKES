@@ -36,6 +36,7 @@
     renderFlavorRows();
     renderSummary();
     updateWaLink();
+    updateContactWa();
   }
 
   $$('.lang-btn').forEach((btn) => {
@@ -393,6 +394,24 @@
     });
   }
 
+  function updateContactWa() {
+    const name = $('#c-name') ? $('#c-name').value.trim() : '';
+    const message = $('#c-message') ? $('#c-message').value.trim() : '';
+    const lines = [t('wa.line1'), '', `❓ ${t('cform.wa')} :`];
+    if (message) lines.push(message);
+    if (name) lines.push('', `🙋 ${t('wa.name')} : ${name}`);
+    $('#c-wa-btn').href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
+  }
+
+  function initContactForm() {
+    ['c-name', 'c-message'].forEach((id) => {
+      ['change', 'input'].forEach((evt) => {
+        document.getElementById(id).addEventListener(evt, updateContactWa);
+      });
+    });
+    updateContactWa();
+  }
+
   $('#year').textContent = new Date().getFullYear();
 
   applyLang();
@@ -405,4 +424,5 @@
   updateWaLink();
   initPlacement();
   initPhoto();
+  initContactForm();
 })();

@@ -103,6 +103,69 @@
       </ol>
     </section>
 
+    <section class="section" id="tarifs">
+      <div class="section-head reveal">
+        <p class="section-kicker" data-i18n="price.kicker">Tarifs</p>
+        <h2 data-i18n="price.title">Combien ça coûte ?</h2>
+        <p class="section-desc" data-i18n="price.desc">Des prix clairs, selon le nombre d'étages et de parts. Le devis final est confirmé sur WhatsApp.</p>
+      </div>
+      <div class="price-grid">
+        <div class="price-card reveal">
+          <span class="price-tier" data-i18n="price.t1">1 étage · petit</span>
+          <span class="price-value">55 €</span>
+          <span class="price-note" data-i18n="price.p1">Ø 15 cm · env. 10–12 parts</span>
+        </div>
+        <div class="price-card reveal">
+          <span class="price-tier" data-i18n="price.t2">1 étage · grand</span>
+          <span class="price-value">85 €</span>
+          <span class="price-note" data-i18n="price.p2">Ø 20 cm · env. 20–25 parts</span>
+        </div>
+        <div class="price-card reveal">
+          <span class="price-tier" data-i18n="price.t3">2 étages</span>
+          <span class="price-value">130 €</span>
+          <span class="price-note" data-i18n="price.p3">Ø 20 + 15 cm · env. 35–40 parts</span>
+        </div>
+        <div class="price-card reveal">
+          <span class="price-tier" data-i18n="price.t4">3 étages</span>
+          <span class="price-value">200 €</span>
+          <span class="price-note" data-i18n="price.p4">Ø 25 + 20 + 15 cm · env. 60–70 parts</span>
+        </div>
+      </div>
+      <p class="price-disclaimer reveal" data-i18n="price.disclaimer">Tarifs indicatifs « à partir de ». Le prix final dépend du modèle, de la décoration et des saveurs choisis — devis gratuit sur WhatsApp.</p>
+      <div class="price-cta reveal">
+        <a class="btn btn-gold" href="#configurateur" data-i18n="price.cta">Composer mon gâteau</a>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="infos">
+      <div class="section-head reveal">
+        <p class="section-kicker" data-i18n="infos.kicker">Infos pratiques</p>
+        <h2 data-i18n="infos.title">Tout savoir avant de commander</h2>
+      </div>
+      <div class="info-grid">
+        <div class="info-card reveal">
+          <span class="info-ico">⏰</span>
+          <h3 data-i18n="info.timing.t">Délais</h3>
+          <p data-i18n="info.timing.d">Commandez 5 à 7 jours à l'avance. Pour les mariages et les gâteaux à étages, comptez 2 à 3 semaines.</p>
+        </div>
+        <div class="info-card reveal">
+          <span class="info-ico">🚗</span>
+          <h3 data-i18n="info.pickup.t">Retrait & livraison</h3>
+          <p data-i18n="info.pickup.d">Retrait sur rendez-vous à Luxembourg. Livraison possible sur demande, frais selon la distance.</p>
+        </div>
+        <div class="info-card reveal">
+          <span class="info-ico">💳</span>
+          <h3 data-i18n="info.pay.t">Paiement</h3>
+          <p data-i18n="info.pay.d">Acompte de 30 % à la réservation, solde au retrait ou à la livraison.</p>
+        </div>
+        <div class="info-card reveal">
+          <span class="info-ico">🍰</span>
+          <h3 data-i18n="info.keep.t">Conservation</h3>
+          <p data-i18n="info.keep.d">3 jours au réfrigérateur. Sortez le gâteau 30 minutes avant la dégustation pour révéler tous les arômes.</p>
+        </div>
+      </div>
+    </section>
+
     <section class="section" id="configurateur">
       <div class="section-head reveal">
         <p class="section-kicker" data-i18n="config.kicker">Commander</p>
@@ -199,6 +262,24 @@
       <div class="section-head reveal">
         <p class="section-kicker" data-i18n="contact.kicker">Contact</p>
         <h2 data-i18n="contact.title">Parlons de votre gâteau</h2>
+      </div>
+      <div class="contact-form reveal">
+        <h3 data-i18n="cform.title">Une question ? Écrivez-moi</h3>
+        <div class="form-grid">
+          <label class="field">
+            <span data-i18n="cform.name">Votre prénom</span>
+            <input type="text" id="c-name" autocomplete="name" data-i18n-ph="cform.namePh" placeholder="Ex : Léa">
+          </label>
+          <label class="field">
+            <span data-i18n="cform.message">Votre message</span>
+            <input type="text" id="c-message" data-i18n-ph="cform.messagePh" placeholder="Ex : Un gâteau pour 15 personnes le 12 mars ?">
+          </label>
+        </div>
+        <a class="btn btn-gold btn-big" id="c-wa-btn" href="#" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.6-6.1c-.3-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1-.2.3-.7.8-.8 1-.1.2-.3.2-.5.1-.3-.1-1.1-.4-2-1.2-.8-.7-1.3-1.5-1.4-1.8-.1-.3 0-.4.1-.5l.4-.5c.1-.2.2-.3.3-.5 0-.2 0-.3-.1-.5-.1-.1-.6-1.4-.8-1.9-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s1 2.6 1.1 2.8c.1.2 1.9 2.9 4.6 4 .6.3 1.1.4 1.5.6.6.2 1.2.2 1.6.1.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.6-.3z"/></svg>
+          <span data-i18n="cform.send">Envoyer sur WhatsApp</span>
+        </a>
+        <p class="wa-hint" data-i18n="cform.hint">Votre message s'ouvre pré-rempli dans WhatsApp — il ne reste qu'à l'envoyer.</p>
       </div>
       <div class="contact-grid reveal">
         <a class="contact-card" href="https://wa.me/352691625058" target="_blank" rel="noopener">

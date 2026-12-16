@@ -21,7 +21,7 @@
     <button class="lang-btn" data-lang="fr" type="button">FR</button>
     <button class="lang-btn" data-lang="en" type="button">EN</button>
     <button class="lang-btn" data-lang="de" type="button">DE</button>
-    <button class="lang-btn" data-lang="lb" type="button">LB</button>
+    <button class="lang-btn" data-lang="lb" type="button">LUX</button>
   </div>
 
   <header class="hero" id="accueil">
@@ -148,9 +148,16 @@
               <input type="number" id="f-servings" min="6" max="200" placeholder="20">
             </label>
             <label class="field field-wide">
-              <span data-i18n="config.message">Message sur le gâteau</span>
+              <span data-i18n="config.message">Texte à ajouter sur le gâteau</span>
               <input type="text" id="f-message" maxlength="60" data-i18n-ph="config.messagePh" placeholder="Ex : Joyeux anniversaire Léa !">
             </label>
+            <div class="field field-wide">
+              <span data-i18n="config.placement">Emplacement du texte</span>
+              <div class="flavor-chips" id="placement-picker">
+                <button type="button" class="flavor-chip active" data-placement="top"><span class="f-dot" style="background:linear-gradient(180deg,#f1d489,#d4af37)"></span><span data-i18n="place.top">Sur le dessus</span></button>
+                <button type="button" class="flavor-chip" data-placement="side"><span class="f-dot" style="background:linear-gradient(180deg,#d4af37,#8f7420)"></span><span data-i18n="place.side">Sur le côté</span></button>
+              </div>
+            </div>
             <label class="field">
               <span data-i18n="config.date">Date souhaitée</span>
               <input type="date" id="f-date">

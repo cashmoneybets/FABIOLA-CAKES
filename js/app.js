@@ -8,6 +8,7 @@
     tiers: 1,
     flavors: ['vanille'],
     flavorOther: '',
+    placement: 'top',
     photo: false
   };
 
@@ -284,7 +285,7 @@
       ['flavors.label', flavorsText],
       ['occasion.label', t('occ.' + $('#f-occasion').value || 'autre')],
       ['servings.label', $('#f-servings').value ? $('#f-servings').value : '—'],
-      ['message.label', $('#f-message').value ? $('#f-message').value : '—'],
+      ['message.label', $('#f-message').value ? `« ${$('#f-message').value} » (${t('place.' + state.placement)})` : '—'],
       ['date.label', $('#f-date').value ? $('#f-date').value : '—'],
       ['name.label', $('#f-name').value ? $('#f-name').value : '—'],
       ['photo.label', state.photo ? t('photo.yes') : t('photo.no')]
@@ -326,11 +327,23 @@
     const occasion = $('#f-occasion') ? $('#f-occasion').value : '';
     if (occasion) lines.push(`🎉 ${t('wa.occasion')} : ${t('occ.' + occasion)}`);
     if ($('#f-servings') && $('#f-servings').value) lines.push(`🍴 ${t('wa.servings')} : ${$('#f-servings').value}`);
-    if ($('#f-message') && $('#f-message').value) lines.push(`✍️ ${t('wa.message')} : « ${$('#f-message').value} »`);
+    if ($('#f-message') && $('#f-message').value) lines.push(`✍️ ${t('wa.message')} : « ${$('#f-message').value} » (${t('place.' + state.placement)})`);
     if ($('#f-date') && $('#f-date').value) lines.push(`📅 ${t('wa.date')} : ${$('#f-date').value}`);
     if ($('#f-name') && $('#f-name').value) lines.push(`🙋 ${t('wa.name')} : ${$('#f-name').value}`);
     if (state.photo) lines.push('', t('wa.photo'));
     $('#wa-btn').href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
+  }
+
+  function initPlacement() {
+    $('#placement-picker').addEventListener('click', (e) => {
+      const btn = e.target.closest('.flavor-chip');
+      if (!btn) return;
+      $$('#placement-picker .flavor-chip').forEach((c) => c.classList.remove('active'));
+      btn.classList.add('active');
+      state.placement = btn.dataset.placement;
+      renderSummary();
+      updateWaLink();
+    });
   }
 
   function initPhoto() {
@@ -390,5 +403,6 @@
   renderOccasions();
   renderSummary();
   updateWaLink();
+  initPlacement();
   initPhoto();
 })();

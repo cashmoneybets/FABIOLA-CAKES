@@ -280,6 +280,7 @@ img { display: block; max-width: 100%; }
   margin-bottom: 10px;
 }
 
+.section-head h1,
 .section-head h2 {
   font-family: var(--serif);
   font-size: clamp(30px, 7vw, 44px);
@@ -1075,4 +1076,13 @@ a.pay-method:hover { transform: translateY(-2px); border-color: var(--gold); }
   justify-content: center;
   flex-wrap: wrap;
   margin-top: 22px;
+}
+
+.gallery-top { padding-top: 48px; }
+
+.gallery-logo {
+  display: flex;
+  justify-content: center;
+  color: var(--gold);
+  margin-bottom: 16px;
 }

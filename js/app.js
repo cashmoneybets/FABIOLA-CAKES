@@ -2,7 +2,7 @@
   'use strict';
 
   const WA_NUMBER = '352691625058';
-  const ORDER_EMAIL = '';
+  const ORDER_EMAIL = 'fabitaho@hotmail.com';
   const state = {
     lang: localStorage.getItem('lang') || 'fr',
     model: null,

@@ -1086,3 +1086,23 @@ a.pay-method:hover { transform: translateY(-2px); border-color: var(--gold); }
   color: var(--gold);
   margin-bottom: 16px;
 }
+
+.back-home {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 14px);
+  left: 14px;
+  z-index: 60;
+  background: rgba(11, 11, 13, 0.75);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 8px 14px;
+  color: var(--text);
+  font: 600 12px/1 var(--sans);
+  letter-spacing: 0.05em;
+  text-decoration: none;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.back-home:hover { color: var(--gold); border-color: var(--gold); }

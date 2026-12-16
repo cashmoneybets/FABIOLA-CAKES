@@ -26,19 +26,24 @@
     $$('[data-i18n-ph]').forEach((el) => {
       el.placeholder = t(el.dataset.i18nPh);
     });
-    const toggle = $('#lang-toggle');
-    toggle.querySelector('.lang-fr').classList.toggle('lang-active', state.lang === 'fr');
-    toggle.querySelector('.lang-en').classList.toggle('lang-active', state.lang === 'en');
+    const toggle = $$('.lang-btn');
+    toggle.forEach((btn) => btn.classList.toggle('lang-active', btn.dataset.lang === state.lang));
+    $$('.model-caption').forEach((el) => {
+      el.textContent = `${t('model.word')} ${el.dataset.idx}`;
+    });
     renderOccasions();
     renderFlavorRows();
     renderSummary();
     updateWaLink();
   }
 
-  $('#lang-toggle').addEventListener('click', () => {
-    state.lang = state.lang === 'fr' ? 'en' : 'fr';
-    localStorage.setItem('lang', state.lang);
-    applyLang();
+  $$('.lang-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (state.lang === btn.dataset.lang) return;
+      state.lang = btn.dataset.lang;
+      localStorage.setItem('lang', state.lang);
+      applyLang();
+    });
   });
 
   const revealObserver = new IntersectionObserver(
@@ -144,8 +149,8 @@
     const scroller = $('#model-scroller');
     const cards = MODELS.map((src, i) => `
       <button class="model-card" data-model="${i}" type="button">
-        <img src="${src}" alt="Modèle ${String(i + 1).padStart(2, '0')}" loading="lazy" decoding="async">
-        <span>Modèle ${String(i + 1).padStart(2, '0')}</span>
+        <img src="${src}" alt="${t('model.word')} ${String(i + 1).padStart(2, '0')}" loading="lazy" decoding="async">
+        <span class="model-caption" data-idx="${String(i + 1).padStart(2, '0')}">${t('model.word')} ${String(i + 1).padStart(2, '0')}</span>
       </button>
     `).join('');
     scroller.innerHTML = cards + `
@@ -268,7 +273,7 @@
       ? t('model.none')
       : state.model === 'custom'
         ? t('model.other')
-        : `Modèle ${String(state.model + 1).padStart(2, '0')}`;
+        : `${t('model.word')} ${String(state.model + 1).padStart(2, '0')}`;
     const flavorsText = state.flavors
       .slice(0, state.tiers)
       .map((f, i) => state.tiers > 1 ? `${i + 1}: ${flavorLabel(f, i)}` : flavorLabel(f, i))
@@ -306,7 +311,7 @@
       ? t('model.none')
       : state.model === 'custom'
         ? t('wa.custom')
-        : `Modèle ${String(state.model + 1).padStart(2, '0')} (photo ${String(state.model + 1).padStart(2, '0')})`;
+        : `${t('model.word')} ${String(state.model + 1).padStart(2, '0')} (${t('wa.photoRef') || 'photo'} ${String(state.model + 1).padStart(2, '0')})`;
     const flavorsText = state.flavors
       .slice(0, state.tiers)
       .map((f, i) => state.tiers > 1 ? `${t('tier.word')} ${i + 1} : ${flavorLabel(f, i)}` : flavorLabel(f, i))

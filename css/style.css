@@ -863,6 +863,31 @@ img { display: block; max-width: 100%; }
 
 .contact-form .btn-big { margin-top: 18px; }
 
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 20px);
+  z-index: 90;
+  max-width: 88vw;
+  padding: 13px 20px;
+  border-radius: 999px;
+  background: rgba(23, 23, 29, 0.92);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font: 500 13.5px/1.4 var(--sans);
+  text-align: center;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  pointer-events: none;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
 .contact-grid {
   display: grid;
   gap: 14px;

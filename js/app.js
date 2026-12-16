@@ -2,6 +2,7 @@
   'use strict';
 
   const WA_NUMBER = '352691625058';
+  const ORDER_EMAIL = '';
   const state = {
     lang: localStorage.getItem('lang') || 'fr',
     model: null,
@@ -9,7 +10,8 @@
     flavors: ['vanille'],
     flavorOther: '',
     placement: 'top',
-    photo: false
+    photo: false,
+    photoData: null
   };
 
   const $ = (sel) => document.querySelector(sel);
@@ -364,6 +366,7 @@
         placeholder.hidden = true;
         removeBtn.hidden = false;
         state.photo = true;
+        state.photoData = reader.result;
         renderSummary();
         updateWaLink();
       };
@@ -378,6 +381,7 @@
       placeholder.hidden = false;
       removeBtn.hidden = true;
       state.photo = false;
+      state.photoData = null;
       renderSummary();
       updateWaLink();
     });
@@ -411,6 +415,159 @@
     });
     updateContactWa();
   }
+
+  function currentModelLabel() {
+    if (state.model === null) return t('model.none');
+    if (state.model === 'custom') return t('model.other');
+    return `${t('model.word')} ${String(state.model + 1).padStart(2, '0')}`;
+  }
+
+  function drawCakePreview() {
+    const scale = 2;
+    const canvas = document.createElement('canvas');
+    canvas.width = 520;
+    canvas.height = 400;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(scale, scale);
+    ctx.fillStyle = '#0b0b0d';
+    ctx.fillRect(0, 0, 520, 400);
+    const cx = 260;
+    const plateY = 340;
+    ctx.beginPath();
+    ctx.ellipse(cx, plateY, 210, 26, 0, 0, Math.PI * 2);
+    const plateGrad = ctx.createLinearGradient(cx - 210, plateY, cx + 210, plateY);
+    plateGrad.addColorStop(0, '#3a3a42');
+    plateGrad.addColorStop(1, '#17171d');
+    ctx.fillStyle = plateGrad;
+    ctx.fill();
+    const widths = { 1: [240], 2: [240, 195], 3: [240, 195, 150] };
+    const layerH = 62;
+    const gap = 6;
+    const visible = widths[state.tiers];
+    const ordered = state.flavors.slice(0, state.tiers).slice().reverse();
+    ordered.forEach((f, i) => {
+      const flavor = FLAVORS.find((x) => x.id === f) || FLAVORS[0];
+      const [c1, c2] = flavor.colors;
+      const w = visible[i];
+      const y = plateY - 14 - (i + 1) * layerH - i * gap;
+      const grad = ctx.createLinearGradient(cx - w / 2, y, cx - w / 2, y + layerH);
+      grad.addColorStop(0, c1);
+      grad.addColorStop(1, c2);
+      ctx.fillStyle = grad;
+      roundRect(ctx, cx - w / 2, y, w, layerH, 12);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(0,0,0,0.25)';
+      ctx.fillRect(cx - w / 2, y + layerH - 10, w, 10);
+      if (state.tiers > 1) {
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        ctx.font = '600 15px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${t('tier.word')} ${state.tiers - i}`, cx, y + layerH / 2 + 5);
+      }
+    });
+    ctx.font = '34px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#f1d489';
+    ctx.shadowColor = 'rgba(212,175,55,0.8)';
+    ctx.shadowBlur = 18;
+    ctx.fillText('♥', cx, plateY - 14 - state.tiers * layerH - (state.tiers - 1) * gap - 12);
+    ctx.shadowBlur = 0;
+    if ($('#f-message').value) {
+      ctx.fillStyle = '#f5f0e4';
+      ctx.font = 'italic 20px Georgia, serif';
+      ctx.fillText(`« ${$('#f-message').value.slice(0, 34)} »`, cx, 38);
+    }
+    ctx.fillStyle = '#a89f8a';
+    ctx.font = '500 14px Inter, sans-serif';
+    ctx.fillText('Fabiola Lleshi · Luxembourg', cx, 385);
+    return canvas.toDataURL('image/png');
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function dataURLToBlob(dataURL) {
+    const [meta, b64] = dataURL.split(',');
+    const mime = meta.match(/data:([^;]+)/)[1];
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new Blob([bytes], { type: mime });
+  }
+
+  async function fetchModelBlob() {
+    if (typeof state.model !== 'number') return null;
+    try {
+      const url = new URL(MODELS[state.model], location.href).href;
+      const res = await fetch(url);
+      if (!res.ok) return null;
+      return await res.blob();
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function showToast(message) {
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.textContent = message;
+    document.body.appendChild(toast);
+    requestAnimationFrame(() => toast.classList.add('show'));
+    setTimeout(() => {
+      toast.classList.remove('show');
+      setTimeout(() => toast.remove(), 400);
+    }, 4000);
+  }
+
+  async function sendOrderEmail() {
+    if (!ORDER_EMAIL) return;
+    try {
+      const flavorsText = state.flavors
+        .slice(0, state.tiers)
+        .map((f, i) => state.tiers > 1 ? `${t('tier.word')} ${i + 1} : ${flavorLabel(f, i)}` : flavorLabel(f, i))
+        .join(' · ');
+      const occasion = $('#f-occasion').value;
+      const form = new FormData();
+      form.append('from_name', $('#f-name').value || '—');
+      form.append('modele', currentModelLabel());
+      form.append('etages', t('tier.' + state.tiers));
+      form.append('saveurs', flavorsText);
+      form.append('occasion', occasion ? t('occ.' + occasion) : '—');
+      form.append('parts', $('#f-servings').value || '—');
+      form.append('message_gateau', $('#f-message').value ? `« ${$('#f-message').value} » (${t('place.' + state.placement)})` : '—');
+      form.append('date_souhaitee', $('#f-date').value || '—');
+      form.append('photo_reference', state.photo ? 'Oui (jointe)' : 'Non');
+      if (typeof state.model === 'number') {
+        form.append('lien_modele', new URL(MODELS[state.model], location.href).href);
+      }
+      form.append('_subject', `🎂 Nouvelle commande gâteau — ${$('#f-name').value || occasion || 'client'}`);
+      form.append('_template', 'table');
+      form.append('_captcha', 'false');
+      form.append('apercu_gateau.png', dataURLToBlob(drawCakePreview()), 'apercu-gateau.png');
+      const modelBlob = await fetchModelBlob();
+      if (modelBlob) form.append('modele_photo.jpg', modelBlob, 'modele.jpg');
+      if (state.photoData) form.append('photo_client.jpg', dataURLToBlob(state.photoData), 'photo-reference.jpg');
+      await fetch(`https://formsubmit.co/ajax/${ORDER_EMAIL}`, {
+        method: 'POST',
+        body: form,
+        keepalive: true
+      });
+      showToast(t('email.toast'));
+    } catch (err) {
+      showToast(t('email.toastFail'));
+    }
+  }
+
+  $('#wa-btn').addEventListener('click', () => {
+    sendOrderEmail();
+  });
 
   $('#year').textContent = new Date().getFullYear();
 

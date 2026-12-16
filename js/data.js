@@ -1,8 +1,8 @@
-const PHOTOS = Array.from({ length: 58 }, (_, i) =>
+const PHOTOS = Array.from({ length: 57 }, (_, i) =>
   `images/gallery-thumbs/photo-${String(i + 1).padStart(2, '0')}.jpg`
 );
 
-const PHOTOS_FULL = Array.from({ length: 58 }, (_, i) =>
+const PHOTOS_FULL = Array.from({ length: 57 }, (_, i) =>
   `images/gallery/photo-${String(i + 1).padStart(2, '0')}.jpg`
 );
 

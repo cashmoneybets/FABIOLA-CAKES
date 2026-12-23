@@ -2,7 +2,8 @@
   'use strict';
 
   const WA_NUMBER = '352691625058';
-  const ORDER_EMAIL = 'doriantoto+cake@gmail.com';
+  const ORDER_NUMBER = `FC-${Math.floor(1000 + Math.random() * 9000)}`;
+  const ORDER_EMAIL = 'info@fabiolacakes.com';
   const W3F_ACCESS_KEY = '45e8e8fc-4ce6-40ca-b967-e4027205f177';
   const BOOKINGS_API = 'https://script.google.com/macros/s/AKfycbznK7nvTDk85EkpDA-oRDd0CYFTehr0gpuwzKkrZGsyvLkho4a9-uUdY_sy5rQi68ji/exec';
   const MAX_CAKES_PER_DATE = 2;
@@ -497,6 +498,7 @@
       .join(' · ');
     const rows = [
       ['model.label', modelLabel],
+      ['order.number', ORDER_NUMBER],
       ['tiers.label', t('tier.' + state.tiers)],
       ['config.size', sizeLabel(selectedSize())],
       ['flavors.label', flavorsText],
@@ -539,6 +541,7 @@
       t('wa.line1'),
       '',
       `🍰 ${t('wa.model')} : ${modelLabel}`,
+      `🔢 ${t('order.number')} : ${ORDER_NUMBER}`,
       `🎓 ${t('wa.tiers')} : ${t('tier.' + state.tiers)}`,
       `📏 ${t('config.size')} : ${sizeLabel(selectedSize())}`,
       `🍓 ${t('wa.flavors')} : ${flavorsText}`
@@ -1097,6 +1100,7 @@
           subject: `🎂 Nouvelle commande gâteau — ${$('#f-name').value || occasion || 'client'}`,
           from_name: $('#f-name').value || 'Site Fabiola Cakes',
           modele: currentModelLabel(),
+          numero_commande: ORDER_NUMBER,
           etages: t('tier.' + state.tiers),
           taille: sizeLabel(selectedSize()),
           saveurs: flavorsText,
@@ -1109,6 +1113,7 @@
           message: [
             `Client : ${$('#f-name').value || '—'}`,
             `Modèle : ${currentModelLabel()}`,
+            `Commande : ${ORDER_NUMBER}`,
             `Étages : ${t('tier.' + state.tiers)}`,
             `Taille : ${sizeLabel(selectedSize())}`,
             `Saveurs : ${flavorsText}`,
@@ -1326,6 +1331,7 @@
     state.lastBookingSig = sig;
     const details = [
       currentModelLabel(),
+      ORDER_NUMBER,
       t('tier.' + state.tiers),
       sizeLabel(selectedSize()),
       state.tiers > 1 ? `${t('wa.extraFlavor')} +${(state.tiers - 1) * EXTRA_FLAVOR_PRICE} €` : '',

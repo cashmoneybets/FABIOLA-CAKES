@@ -17,6 +17,10 @@ const FLAVORS = [
   { id: 'caramel', colors: ['#e0a45c', '#c07f2e'] },
   { id: 'kinder-bueno', colors: ['#a9703c', '#7c4c22'] },
   { id: 'pistache', colors: ['#bcd49a', '#96b56e'] },
+  { id: 'speculoos', colors: ['#c28b52', '#8f5a2b'] },
+  { id: 'citron', colors: ['#f7e58a', '#e6c84a'] },
+  { id: 'noisette', colors: ['#c89f7a', '#9a6b45'] },
+  { id: 'mocha', colors: ['#8a5a44', '#5c3526'] },
   { id: 'autre', colors: ['#cfcfcf', '#a8a8a8'] }
 ];
 

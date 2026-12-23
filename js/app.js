@@ -15,7 +15,7 @@
     placement: 'top',
     photo: false,
     photoData: null,
-    extra: false,
+    extras: { deco: false, flowers: false, photo: false },
     booked: {},
     lastBookingSig: null
   };
@@ -260,6 +260,18 @@
       });
       x.fillStyle = 'rgba(255,240,200,0.9)';
       [[32, 36], [58, 40], [42, 60], [62, 56], [26, 50], [50, 28]].forEach(([sx, sy]) => { x.beginPath(); x.arc(sx, sy, 1.4, 0, Math.PI * 2); x.fill(); });
+    } else if (['speculoos', 'citron', 'noisette', 'mocha'].includes(id)) {
+      const flavor = FLAVORS.find((f) => f.id === id);
+      const g = x.createLinearGradient(18, 24, 78, 76);
+      g.addColorStop(0, flavor.colors[0]);
+      g.addColorStop(1, flavor.colors[1]);
+      x.fillStyle = g;
+      rr(20, 26, 56, 50, 14);
+      x.fill();
+      x.fillStyle = 'rgba(255,255,255,0.35)';
+      x.beginPath();
+      x.ellipse(34, 34, 11, 6, -0.4, 0, Math.PI * 2);
+      x.fill();
     } else {
       x.fillStyle = '#f2e2c4';
       x.beginPath(); x.moveTo(22, 74); x.lineTo(48, 20); x.lineTo(74, 74); x.closePath(); x.fill();
@@ -338,14 +350,38 @@
     return t('flavor.' + id);
   }
 
-  const PRICE_PER_SLICE = 6.5;
-  const TIER_MIN_PARTS = { 1: 10, 2: 35, 3: 60 };
+  const SINGLE_TIER_PRICES = [
+    { max: 6, price: 30 },
+    { max: 14, price: 60 },
+    { max: 25, price: 110 },
+    { max: 38, price: 180 },
+    { max: 56, price: 280 }
+  ];
+  const TIER_PRICES = { 2: 180, 3: 350, 4: 580 };
+  const TIER_MIN_PARTS = { 1: 6, 2: 30, 3: 65 };
+  const EXTRA_PRICES = { deco: 10, flowers: 15, photo: 18 };
 
   function estimatePrice() {
-    const parts = parseInt($('#f-servings') && $('#f-servings').value, 10) || TIER_MIN_PARTS[state.tiers] || 10;
-    let price = Math.ceil((parts * PRICE_PER_SLICE) / 5) * 5;
-    if (state.extra) price += 10;
+    const parts = parseInt($('#f-servings') && $('#f-servings').value, 10) || TIER_MIN_PARTS[state.tiers] || 6;
+    let price;
+    if (state.tiers === 1) {
+      const format = SINGLE_TIER_PRICES.find((p) => parts <= p.max) || SINGLE_TIER_PRICES[SINGLE_TIER_PRICES.length - 1];
+      price = format.price;
+    } else {
+      price = TIER_PRICES[state.tiers] || 350;
+    }
+    Object.keys(EXTRA_PRICES).forEach((key) => {
+      if (state.extras[key]) price += EXTRA_PRICES[key];
+    });
     return price;
+  }
+
+  function selectedExtras() {
+    return [
+      state.extras.deco ? { label: t('config.extraDeco'), price: t('config.extraDecoPrice') } : null,
+      state.extras.flowers ? { label: t('config.extraFlowers'), price: t('config.extraFlowersPrice') } : null,
+      state.extras.photo ? { label: t('config.extraPhoto'), price: t('config.extraPhotoPrice') } : null
+    ].filter(Boolean);
   }
 
   let lastPrice = 0;
@@ -481,7 +517,7 @@
     const deposit = Math.round(price * 30) / 100;
     const fmtPrice = (n) => (Number.isInteger(n) ? `${n} €` : `${n.toFixed(2).replace('.', ',')} €`);
     lines.push(`💶 ${t('wa.price')} : ${fmtPrice(price)} · ${t('price.deposit')} : ${fmtPrice(deposit)}`);
-    if (state.extra) lines.push(`🌿 ${t('wa.extra')} : +10 €`);
+    selectedExtras().forEach((extra) => lines.push(`🌿 ${extra.label} : ${extra.price}`));
     if ($('#f-name') && $('#f-name').value) lines.push(`🙋 ${t('wa.name')} : ${$('#f-name').value}`);
     if (state.photo) lines.push('', t('wa.photo'));
     const calUrl = buildCalLink();
@@ -1043,7 +1079,7 @@
             `Message : ${$('#f-message').value ? `« ${$('#f-message').value} » (${t('place.' + state.placement)})` : '—'}`,
             `Date souhaitée : ${$('#f-date').value || '—'}`,
             `Photo de référence : ${state.photo ? 'oui, envoyée dans WhatsApp' : 'non'}`,
-            `Déco extra (+10 €) : ${state.extra ? 'oui' : 'non'}`,
+            `Extras : ${selectedExtras().map((extra) => `${extra.label} (${extra.price})`).join(', ') || 'aucun'}`,
             typeof state.model === 'number' ? `Modèle (lien) : ${new URL(MODELS[state.model], location.href).href}` : '',
             buildCalLink() ? `Calendrier : ${buildCalLink()}` : ''
           ].filter(Boolean).join('\n')
@@ -1131,14 +1167,21 @@
   initPhoto();
   initContactForm();
 
-  (function initExtra() {
-    const cb = $('#f-extra');
-    if (!cb) return;
-    cb.addEventListener('change', () => {
-      state.extra = cb.checked;
-      renderSummary();
-      updatePriceEstimate(true);
-      updateWaLink();
+  (function initExtras() {
+    const fields = [
+      ['f-extra-deco', 'deco'],
+      ['f-extra-flowers', 'flowers'],
+      ['f-extra-photo', 'photo']
+    ];
+    fields.forEach(([id, key]) => {
+      const cb = document.getElementById(id);
+      if (!cb) return;
+      cb.addEventListener('change', () => {
+        state.extras[key] = cb.checked;
+        renderSummary();
+        updatePriceEstimate(true);
+        updateWaLink();
+      });
     });
   })();
 

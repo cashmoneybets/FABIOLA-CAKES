@@ -10,6 +10,7 @@
     lang: localStorage.getItem('lang') || 'fr',
     model: null,
     tiers: 1,
+    size: '10',
     flavors: ['vanille'],
     flavorOther: '',
     placement: 'top',
@@ -40,6 +41,7 @@
     $$('.model-caption').forEach((el) => {
       el.textContent = `${t('model.word')} ${el.dataset.idx}`;
     });
+    renderSizeOptions();
     renderOccasions();
     renderFlavorRows();
     renderSummary();
@@ -119,18 +121,30 @@
       $$('.tier-btn').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
       state.tiers = Number(btn.dataset.tiers);
+      state.size = (SIZE_OPTIONS[state.tiers] || SIZE_OPTIONS[1])[0].id;
       state.flavors = state.flavors.slice(0, state.tiers);
       while (state.flavors.length < state.tiers) state.flavors.push('vanille');
+      renderSizeOptions();
       renderPreview();
       renderFlavorRows();
       renderSummary();
       updateWaLink();
     });
+    const sizeSelect = $('#f-size');
+    if (sizeSelect) {
+      sizeSelect.addEventListener('change', (e) => {
+        state.size = e.target.value;
+        renderSummary();
+        updatePriceEstimate(true);
+        updateWaLink();
+      });
+    }
+    renderSizeOptions();
     renderPreview();
   }
 
-  const PREVIEW_W = { 1: [222], 2: [240, 184], 3: [254, 204, 154] };
-  const PREVIEW_H = { 1: [112], 2: [84, 78], 3: [70, 66, 62] };
+  const PREVIEW_W = { 1: [222], 2: [240, 184], 3: [254, 204, 154], 4: [270, 224, 178, 132] };
+  const PREVIEW_H = { 1: [112], 2: [84, 78], 3: [70, 66, 62], 4: [64, 60, 56, 52] };
 
   function renderPreview() {
     const preview = $('#cake-preview');
@@ -153,7 +167,8 @@
       .map((id, i) => {
         const f = FLAVORS.find((x) => x.id === id) || FLAVORS[0];
         const name = t('flavor.' + f.id);
-        const lbl = state.tiers > 1 ? `${t('tier.pos' + (i + 1))} : ${name}` : name;
+        const position = i === 0 ? t('tier.pos1') : i === state.tiers - 1 ? t('tier.posTop') : t('tier.posMiddle');
+        const lbl = state.tiers > 1 ? `${position} : ${name}` : name;
         return `<span><i style="background:linear-gradient(150deg,${f.colors[0]},${f.colors[1]})"></i>${escapeHtml(lbl)}</span>`;
       })
       .join('');
@@ -286,7 +301,7 @@
 
   function renderFlavorRows() {
     const rows = $('#flavor-rows');
-    const labels = { 1: 'tier.1', 2: 'tier.2', 3: 'tier.3' };
+    const labels = { 1: 'tier.1', 2: 'tier.2', 3: 'tier.3', 4: 'tier.4' };
     rows.innerHTML = Array.from({ length: state.tiers }, (_, tier) => `
       <div class="flavor-row">
         <p class="flavor-row-label"><span class="flavor-dot"></span>${t(labels[state.tiers])}${state.tiers > 1 ? ` — ${t('tier.word')} ${tier + 1}` : ''}</p>
@@ -350,26 +365,43 @@
     return t('flavor.' + id);
   }
 
-  const SINGLE_TIER_PRICES = [
-    { max: 6, price: 30 },
-    { max: 14, price: 60 },
-    { max: 25, price: 110 },
-    { max: 38, price: 180 },
-    { max: 56, price: 280 }
-  ];
-  const TIER_PRICES = { 2: 180, 3: 350, 4: 580 };
-  const TIER_MIN_PARTS = { 1: 6, 2: 30, 3: 65 };
+  const SIZE_OPTIONS = {
+    1: [
+      { id: '10', label: 'Ø10 cm', price: 30 },
+      { id: '15', label: 'Ø15 cm', price: 60 },
+      { id: '20', label: 'Ø20 cm', price: 110 },
+      { id: '25', label: 'Ø25 cm', price: 180 },
+      { id: '30', label: 'Ø30 cm', price: 280 },
+      { id: 'square', label: '', price: 250 }
+    ],
+    2: [{ id: '20+15', label: 'Ø20 + 15 cm', price: 180 }],
+    3: [{ id: '25+20+15', label: 'Ø25 + 20 + 15 cm', price: 350 }],
+    4: [{ id: '30+25+20+15', label: 'Ø30 + 25 + 20 + 15 cm', price: 580 }]
+  };
   const EXTRA_PRICES = { deco: 10, flowers: 15, photo: 18 };
 
+  function selectedSize() {
+    const options = SIZE_OPTIONS[state.tiers] || SIZE_OPTIONS[1];
+    return options.find((option) => option.id === state.size) || options[0];
+  }
+
+  function sizeLabel(option) {
+    if (!option) return '';
+    return option.id === 'square' ? `${t('price.t9')} ${t('price.p9')}` : option.label;
+  }
+
+  function renderSizeOptions() {
+    const select = $('#f-size');
+    if (!select) return;
+    const options = SIZE_OPTIONS[state.tiers] || SIZE_OPTIONS[1];
+    if (!options.some((option) => option.id === state.size)) state.size = options[0].id;
+    select.innerHTML = options.map((option) => `
+      <option value="${option.id}" ${option.id === state.size ? 'selected' : ''}>${sizeLabel(option)} — ${option.price} €</option>
+    `).join('');
+  }
+
   function estimatePrice() {
-    const parts = parseInt($('#f-servings') && $('#f-servings').value, 10) || TIER_MIN_PARTS[state.tiers] || 6;
-    let price;
-    if (state.tiers === 1) {
-      const format = SINGLE_TIER_PRICES.find((p) => parts <= p.max) || SINGLE_TIER_PRICES[SINGLE_TIER_PRICES.length - 1];
-      price = format.price;
-    } else {
-      price = TIER_PRICES[state.tiers] || 350;
-    }
+    let price = selectedSize().price;
     Object.keys(EXTRA_PRICES).forEach((key) => {
       if (state.extras[key]) price += EXTRA_PRICES[key];
     });
@@ -465,6 +497,7 @@
     const rows = [
       ['model.label', modelLabel],
       ['tiers.label', t('tier.' + state.tiers)],
+      ['config.size', sizeLabel(selectedSize())],
       ['flavors.label', flavorsText],
       ['occasion.label', t('occ.' + $('#f-occasion').value || 'autre')],
       ['servings.label', $('#f-servings').value ? $('#f-servings').value : '—'],
@@ -506,6 +539,7 @@
       '',
       `🍰 ${t('wa.model')} : ${modelLabel}`,
       `🎓 ${t('wa.tiers')} : ${t('tier.' + state.tiers)}`,
+      `📏 ${t('config.size')} : ${sizeLabel(selectedSize())}`,
       `🍓 ${t('wa.flavors')} : ${flavorsText}`
     ];
     const occasion = $('#f-occasion') ? $('#f-occasion').value : '';
@@ -1288,6 +1322,7 @@
     const details = [
       currentModelLabel(),
       t('tier.' + state.tiers),
+      sizeLabel(selectedSize()),
       $('#f-servings') && $('#f-servings').value ? $('#f-servings').value + ' parts' : ''
     ].filter(Boolean).join(' · ');
     state.booked[date] = (state.booked[date] || 0) + 1;

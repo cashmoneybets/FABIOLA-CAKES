@@ -1068,6 +1068,36 @@
     recordBooking();
   });
 
+  function initMobileNav() {
+    const toggle = $('.nav-toggle');
+    const nav = $('#side-nav');
+    if (!toggle || !nav) return;
+    const setOpen = (open) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      nav.classList.toggle('nav-open', open);
+    };
+    toggle.addEventListener('click', () => {
+      setOpen(toggle.getAttribute('aria-expanded') !== 'true');
+    });
+    nav.addEventListener('click', (event) => {
+      if (event.target.closest('a')) setOpen(false);
+    });
+    document.addEventListener('click', (event) => {
+      if (toggle.getAttribute('aria-expanded') !== 'true') return;
+      if (!nav.contains(event.target) && !toggle.contains(event.target)) setOpen(false);
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || toggle.getAttribute('aria-expanded') !== 'true') return;
+      setOpen(false);
+      toggle.focus();
+    });
+    window.addEventListener('resize', () => {
+      if (window.innerWidth >= 1200) setOpen(false);
+    });
+  }
+
+  initMobileNav();
+
   (function initSideNav() {
     const nav = $('#side-nav');
     if (!nav || !('IntersectionObserver' in window)) return;

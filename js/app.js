@@ -115,21 +115,25 @@
     });
   }
 
+  function selectTier(tiers, size) {
+    state.tiers = tiers;
+    state.size = size || (SIZE_OPTIONS[tiers] || SIZE_OPTIONS[1])[0].id;
+    state.flavors = state.flavors.slice(0, tiers);
+    while (state.flavors.length < tiers) state.flavors.push('vanille');
+    $$('.tier-btn').forEach((b) => b.classList.toggle('active', Number(b.dataset.tiers) === tiers));
+    renderSizeOptions();
+    renderPreview();
+    renderFlavorRows();
+    renderSummary();
+    updatePriceEstimate(true);
+    updateWaLink();
+  }
+
   function initTiers() {
     $('#tier-picker').addEventListener('click', (e) => {
       const btn = e.target.closest('.tier-btn');
       if (!btn) return;
-      $$('.tier-btn').forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
-      state.tiers = Number(btn.dataset.tiers);
-      state.size = (SIZE_OPTIONS[state.tiers] || SIZE_OPTIONS[1])[0].id;
-      state.flavors = state.flavors.slice(0, state.tiers);
-      while (state.flavors.length < state.tiers) state.flavors.push('vanille');
-      renderSizeOptions();
-      renderPreview();
-      renderFlavorRows();
-      renderSummary();
-      updateWaLink();
+      selectTier(Number(btn.dataset.tiers));
     });
     const sizeSelect = $('#f-size');
     if (sizeSelect) {
@@ -142,6 +146,14 @@
     }
     renderSizeOptions();
     renderPreview();
+  }
+
+  function initPriceCards() {
+    $$('.price-card[data-tier]').forEach((card) => {
+      card.addEventListener('click', () => {
+        selectTier(Number(card.dataset.tier), card.dataset.size);
+      });
+    });
   }
 
   const PREVIEW_W = { 1: [222], 2: [240, 184], 3: [254, 204, 154], 4: [270, 224, 178, 132] };
@@ -438,20 +450,15 @@
     const fmt = (n) => (Number.isInteger(n) ? `${n} €` : `${n.toFixed(2).replace('.', ',')} €`);
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       pv.textContent = `${fromWord} ${fmt(price)}`;
-      if (lb) lb.textContent = pv.textContent;
       $('#pe-deposit').textContent = fmt(deposit);
       $('#pe-balance').textContent = fmt(balance);
       const wa = $('#wero-amount');
       if (wa) wa.textContent = fmt(deposit);
       return;
     }
-    const lb2 = $('#lb-price');
-    [pv, lb2].forEach((el) => {
-      if (!el) return;
-      el.classList.remove('bump');
-      void el.offsetWidth;
-      el.classList.add('bump');
-    });
+    pv.classList.remove('bump');
+    void pv.offsetWidth;
+    pv.classList.add('bump');
     function frame(now) {
       const p = Math.min(1, (now - t0) / dur);
       const e = 1 - Math.pow(1 - p, 3);
@@ -460,7 +467,6 @@
       const vb = from.balance + (to.balance - from.balance) * e;
       const txt = `${fromWord} ${fmt(Math.round(vp))}`;
       pv.textContent = txt;
-      if (lb2) lb2.textContent = txt;
       $('#pe-deposit').textContent = fmt(vd);
       $('#pe-balance').textContent = fmt(vb);
       const wam = $('#wero-amount');
@@ -1201,6 +1207,7 @@
   initReveals();
   initModels();
   initTiers();
+  initPriceCards();
   renderOccasions();
   renderSummary();
   updateWaLink();

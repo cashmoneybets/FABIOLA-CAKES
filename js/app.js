@@ -380,7 +380,6 @@
     4: [{ id: '30+25+20+15', label: 'Ø30 + 25 + 20 + 15 cm', price: 580 }]
   };
   const EXTRA_PRICES = { deco: 10, flowers: 15, photo: 18 };
-  const EXTRA_FLAVOR_PRICE = 10;
 
   function selectedSize() {
     const options = SIZE_OPTIONS[state.tiers] || SIZE_OPTIONS[1];
@@ -403,7 +402,7 @@
   }
 
   function estimatePrice() {
-    let price = selectedSize().price + Math.max(0, state.tiers - 1) * EXTRA_FLAVOR_PRICE;
+    let price = selectedSize().price;
     Object.keys(EXTRA_PRICES).forEach((key) => {
       if (state.extras[key]) price += EXTRA_PRICES[key];
     });
@@ -546,7 +545,6 @@
       `📏 ${t('config.size')} : ${sizeLabel(selectedSize())}`,
       `🍓 ${t('wa.flavors')} : ${flavorsText}`
     ];
-    if (state.tiers > 1) lines.push(`🍓 ${t('wa.extraFlavor')} : +${(state.tiers - 1) * EXTRA_FLAVOR_PRICE} €`);
     const occasion = $('#f-occasion') ? $('#f-occasion').value : '';
     if (occasion) lines.push(`🎉 ${t('wa.occasion')} : ${t('occ.' + occasion)}`);
     if ($('#f-servings') && $('#f-servings').value) lines.push(`🍴 ${t('wa.servings')} : ${$('#f-servings').value}`);
@@ -1117,7 +1115,6 @@
             `Étages : ${t('tier.' + state.tiers)}`,
             `Taille : ${sizeLabel(selectedSize())}`,
             `Saveurs : ${flavorsText}`,
-            state.tiers > 1 ? `${t('wa.extraFlavor')} : +${(state.tiers - 1) * EXTRA_FLAVOR_PRICE} €` : '',
             `Occasion : ${occasion ? t('occ.' + occasion) : '—'}`,
             `Parts : ${$('#f-servings').value || '—'}`,
             `Message : ${$('#f-message').value ? `« ${$('#f-message').value} » (${t('place.' + state.placement)})` : '—'}`,
@@ -1334,7 +1331,6 @@
       ORDER_NUMBER,
       t('tier.' + state.tiers),
       sizeLabel(selectedSize()),
-      state.tiers > 1 ? `${t('wa.extraFlavor')} +${(state.tiers - 1) * EXTRA_FLAVOR_PRICE} €` : '',
       $('#f-servings') && $('#f-servings').value ? $('#f-servings').value + ' parts' : ''
     ].filter(Boolean).join(' · ');
     state.booked[date] = (state.booked[date] || 0) + 1;

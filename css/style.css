@@ -27,6 +27,11 @@ body {
   overflow-x: hidden;
 }
 
+html, body {
+  overflow-x: clip;
+  overscroll-behavior-x: none;
+}
+
 img { display: block; max-width: 100%; }
 
 ::selection { background: var(--gold); color: #000; }
@@ -522,8 +527,9 @@ img { display: block; max-width: 100%; }
   gap: 12px;
   overflow-x: auto;
   padding: 4px 2px 14px;
-  scroll-snap-type: x mandatory;
+  scroll-snap-type: x proximity;
   -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--gold-3) transparent;
 }
@@ -837,6 +843,7 @@ img { display: block; max-width: 100%; }
 .field-wide { grid-column: 1 / -1; }
 
 .field span { font-size: 12.5px; color: var(--muted); letter-spacing: 0.03em; }
+.field .size-label { font-size: 15px; font-weight: 600; color: var(--gold-2); }
 
 .field input,
 .field select {
